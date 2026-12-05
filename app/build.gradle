@@ -1,0 +1,56 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'dev.johnds.isitai'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'dev.johnds.isitai'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging { jniLibs { useLegacyPackaging = true } }
+}
+dependencies {
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.22.0'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.3.0'
+}
+
+def tokenizerDir = layout.buildDirectory.dir('generated/gpttrace')
+def tokenizerSha = '6c8aaa9a542084f2457eab775d4eeb51f92a70c0fd9de28d5edb0ddec3c08d30'
+def tokenizerSource = 'https://huggingface.co/nakas/gpttrace-v5-1b/resolve/3b5461072b28097f81313db4b2c0c7abc155a31d/onnx/tokenizer.json'
+android.sourceSets.main.assets.srcDir(tokenizerDir)
+tasks.register('prepareTokenizer') {
+    outputs.file(tokenizerDir.map { it.file('tokenizer.json') })
+    inputs.property('tokenizerSha', tokenizerSha)
+    def check = { File file ->
+        file.isFile() && java.security.MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString() == tokenizerSha
+    }
+    doLast {
+        File target = tokenizerDir.get().file('tokenizer.json').asFile
+        if (check(target)) return
+        target.parentFile.mkdirs()
+        File temp = new File(target.parentFile, 'tokenizer.tmp')
+        try {
+            URLConnection remote = URI.create(tokenizerSource).toURL().openConnection()
+            remote.connectTimeout = 20000
+            remote.readTimeout = 25000
+            remote.inputStream.withCloseable { stream ->
+                temp.withOutputStream { output -> output << stream }
+            }
+            if (!check(temp)) throw new GradleException('Tokenizer SHA-256 mismatch')
+            java.nio.file.Files.move(temp.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            temp.delete()
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn('prepareTokenizer') }

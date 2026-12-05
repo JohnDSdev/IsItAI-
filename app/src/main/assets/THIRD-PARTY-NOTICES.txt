@@ -1,0 +1,37 @@
+IS IT AI? — THIRD-PARTY NOTICES
+
+GPTTrace is by Andrew Nakas. The app bundles an unmodified Ettin tokenizer from
+https://huggingface.co/nakas/gpttrace-v5-1b/tree/3b5461072b28097f81313db4b2c0c7abc155a31d/onnx
+under the model repository's Creative Commons Attribution-ShareAlike 4.0
+International license: https://creativecommons.org/licenses/by-sa/4.0/
+Models are downloaded individually, not bundled. Model sources and licenses:
+https://huggingface.co/nakas/gpttrace-ettin150-text-v5e
+https://huggingface.co/nakas/gpttrace-v8s-1b
+
+Pixelify Sans is under SIL Open Font License 1.1; see PixelifySans-OFL.txt.
+Source: https://github.com/eifetx/Pixelify-Sans
+
+ONNX Runtime 1.22.0
+Source: https://github.com/microsoft/onnxruntime/tree/v1.22.0
+
+MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
