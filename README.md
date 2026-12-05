@@ -6,12 +6,9 @@ A minimalist Android app for checking English text with GPTTrace. The models run
 
 1. Install the APK on a 64-bit Android device (Android 8.0 or newer).
 2. Tap the gear, get a model, and select it. **150M** (151 MB) is the smaller option; **1B** (951 MB) takes more space and memory. Tap **Remove** to free the space.
-3. Paste text and tap **Check**. The report shows your text and a model signal. Models work offline once installed.
+3. Paste text and tap **Check**. The report shows your text and the model's AI score. Models work offline once installed.
 
-A signal is not proof of authorship, a probability, or a percentage of the document that was AI-written. The models are for English and are less reliable on very short or paraphrased text. The scanner evaluates the full text in balanced windows of at most 510 content tokens.
-
-- **150M** shows the token-weighted average raw model margin (AI logit minus human logit). The bar averages the corresponding window signals. Treat this as a quick screening signal, not a verdict.
-- **1B** applies the [publisher's v8s cutoff](https://huggingface.co/nakas/gpttrace-v8s-1b) of 9.3 to each window. “Mixed” means some windows crossed it and others did not. The bar shows the fraction of windows above the cutoff, not AI authorship. The publisher's false-positive rate for its benchmark does not transfer directly to this app's full-document method.
+A score is not proof of authorship or a calibrated real-world probability. The models are for English and are less reliable on very short or paraphrased text. The scanner analyzes up to 510 text tokens per check and labels truncated results.
 
 ## Build
 

@@ -27,7 +27,6 @@ public final class MainActivity extends Activity {
     private final ExecutorService scanner=Executors.newSingleThreadExecutor();
     private final ExecutorService downloads=Executors.newSingleThreadExecutor();
     private final Detector detector=new Detector();
-    private Future<?> activeScan;
     private ModelStore store;
     private ModelStore.Model selected=ModelStore.Model.SMALL, activeDownload;
     private AtomicBoolean cancelDownload;
@@ -37,8 +36,8 @@ public final class MainActivity extends Activity {
     private EditText input;
     private String draft="", submitted="";
     private String screen="home", settingsBack="home";
-    private Detector.Result result;
-    private ModelStore.Model reportModel;
+    private double score=Double.NaN;
+    private boolean truncated;
     private String reportState="", downloadError="";
 
     @Override public void onCreate(Bundle state){
@@ -130,19 +129,18 @@ public final class MainActivity extends Activity {
         captureInput();
         if(draft.trim().isEmpty()){input.requestFocus();((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE))
             .showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);return;}
-        submitted=draft; result=null;
-        ModelStore.Model model=selected; reportModel=model;
+        submitted=draft; score=Double.NaN;
+        ModelStore.Model model=selected;
         int generation=++scanGeneration;
         if(!store.has(model)){reportState="missing";showReport();return;}
         reportState="loading";showReport();
         String snapshot=submitted;
-        if(activeScan!=null)activeScan.cancel(true);
-        activeScan=scanner.submit(()->{
+        scanner.execute(()->{
             try{
-                Detector.Result newResult=detector.run(getAssets(),store.file(model),snapshot);
+                Detector.Result result=detector.run(getAssets(),store.file(model),snapshot);
                 runOnUiThread(()->{
                     if(isDestroyed()||generation!=scanGeneration)return;
-                    result=newResult;reportState="score";
+                    score=result.score;truncated=result.truncated;reportState="score";
                     if(screen.equals("report"))drawReportFooter();
                 });
             }catch(Exception|LinkageError e){
@@ -155,7 +153,7 @@ public final class MainActivity extends Activity {
             }
         });
     }
-    private void reportBack(){scanGeneration++;if(activeScan!=null)activeScan.cancel(true);showHome();}
+    private void reportBack(){scanGeneration++;showHome();}
     private void showReport(){
         init("report","Report",this::reportBack);
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);
@@ -171,15 +169,10 @@ public final class MainActivity extends Activity {
     private void drawReportFooter(){
         reportFooter.removeAllViews();
         if(reportState.equals("score")){
-            boolean large=reportModel==ModelStore.Model.LARGE;
-            double fillLevel=large?(double)result.aboveCutoff/result.windows:result.signal;
-            ScoreBar bar=new ScoreBar(this,fillLevel);bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            ScoreBar bar=new ScoreBar(this,score);bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             reportFooter.addView(bar,row(29));
-            String summary=large
-                ? (result.aboveCutoff==0?"1B: Below AI cutoff":result.aboveCutoff==result.windows?"1B: Above AI cutoff":"1B: Mixed signal")
-                : String.format(java.util.Locale.getDefault(),"150M signal: %+.1f",result.logit);
-            TextView metric=label(summary,23);metric.setBackground(fill(YELLOW,3));
-            metric.setContentDescription(summary+(large?", not proof of authorship":", raw model score, not a probability"));
+            TextView metric=label(Math.round(score*100)+"% AI"+(truncated?" · First 510 tokens":""),truncated?19:26);metric.setBackground(fill(YELLOW,3));
+            metric.setContentDescription(Math.round(score*100)+" percent AI score"+(truncated?", first 510 tokens":""));
             reportFooter.addView(metric,row(41));
         }else if(reportState.equals("missing")){
             TextView b=button("Download model",25,YELLOW,()->openSettings("report"));

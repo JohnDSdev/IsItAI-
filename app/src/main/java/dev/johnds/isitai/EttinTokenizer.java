@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 /** Byte-level BPE for the two publisher-supplied Ettin tokenizers. */
 final class EttinTokenizer {
-    static final int CLS = 50281, SEP = 50282;
+    private static final int CLS = 50281, SEP = 50282;
     private static final String LOOK = "аеорсухіјѕһԁԛԝӏАВЕКМНОРСТХІЈЅҮԀԚԜΑΒΕΖΗΙΚΜΝΟΡΤΥΧονικρτυχ α".replace(" ", "");
     private static final String LAT = "aeopcyxijshdqwlABEKMHOPCTXIJSYDQWABEZHIKMNOPTYXovikptuxa";
     private static final Pattern FIX_WORD = Pattern.compile("\\p{L}+");
@@ -109,11 +109,11 @@ final class EttinTokenizer {
         String input=normalize(text);
         Matcher special=addedPattern.matcher(input);
         int end=0;
-        while(special.find()){
+        while(ids.size()<512 && special.find()){
             tokenize(input.substring(end,special.start()),ids);
             String key=special.group();
             if (!added.containsKey(key)) key="[MASK]";
-            ids.add(added.get(key));end=special.end();
+            if(ids.size()<512)ids.add(added.get(key));end=special.end();
         }
         tokenize(input.substring(end),ids);
         ids.add(SEP);
@@ -124,7 +124,7 @@ final class EttinTokenizer {
 
     private void tokenize(String text,List<Integer> out){
         Matcher m=PIECE.matcher(text);
-        while(m.find()){
+        while(out.size()<512 && m.find()){
             byte[] raw=m.group().getBytes(StandardCharsets.UTF_8);
             int n=raw.length;
             if(n==0)continue;
@@ -141,7 +141,7 @@ final class EttinTokenizer {
                 if(after>=0)prev[after]=p.i;
                 queue(pending,ids,before,p.i);queue(pending,ids,p.i,after);
             }
-            for(int i=0;i>=0;i=next[i])out.add(ids[i]);
+            for(int i=0;i>=0 && out.size()<512;i=next[i])out.add(ids[i]);
         }
     }
     private void queue(PriorityQueue<Pair> pending,int[] ids,int i,int j){
